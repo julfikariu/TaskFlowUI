@@ -47,13 +47,115 @@
             TaskFlow
           </h2>
 
-          <button
-            type="button"
-            (click)="logout()"
-            class="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium hover:bg-red-500"
-          >
-            Logout
-          </button>
+          <!-- User Profile Menu -->
+          <div #profileMenu class="relative">
+            <button
+              type="button"
+              (click)="toggleMenu()"
+              [title]="avatarTooltip()"
+              [attr.aria-label]="avatarTooltip()"
+              aria-haspopup="menu"
+              [attr.aria-expanded]="isMenuOpen()"
+              class="flex items-center gap-1.5 rounded-full p-0.5 text-slate-300 transition hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+            >
+              @if (isLoadingUser()) {
+                <span
+                  class="flex h-9 w-9 shrink-0 animate-pulse items-center justify-center rounded-full border border-slate-700 bg-slate-800"
+                  aria-hidden="true"
+                ></span>
+              } @else if (userInitial()) {
+                <span
+                  class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-indigo-500/40 bg-indigo-600/20 text-sm font-semibold text-indigo-300 transition hover:bg-indigo-600/30"
+                >
+                  {{ userInitial() }}
+                </span>
+              } @else {
+                <span
+                  class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-slate-700 bg-slate-800 text-slate-400 transition hover:border-slate-600 hover:text-slate-200"
+                >
+                  <svg lucideUser class="h-4 w-4"></svg>
+                </span>
+              }
+
+              <svg
+                lucideChevronDown
+                class="h-3.5 w-3.5 shrink-0 text-slate-400 transition-transform duration-150"
+                [class.rotate-180]="isMenuOpen()"
+              ></svg>
+            </button>
+
+            @if (isMenuOpen()) {
+              <div
+                role="menu"
+                aria-label="User profile menu"
+                class="absolute right-0 z-40 mt-2 w-64 origin-top-right overflow-hidden rounded-xl border border-slate-800 bg-slate-900 shadow-2xl"
+              >
+                <!-- Non-interactive User Info Header -->
+                <div class="px-4 py-3">
+                  @if (isLoadingUser()) {
+                    <div class="space-y-2 animate-pulse">
+                      <div class="h-4 w-28 rounded bg-slate-800"></div>
+                      <div class="h-3 w-44 rounded bg-slate-800"></div>
+                      <div class="h-5 w-16 rounded-full bg-slate-800"></div>
+                    </div>
+                  } @else if (currentUser(); as user) {
+                    <p class="truncate text-sm font-semibold text-white">
+                      {{ user.userName || 'User' }}
+                    </p>
+                    <p class="mt-0.5 truncate text-xs text-slate-400">
+                      {{ user.email }}
+                    </p>
+
+                    @if (user.roles.length > 0) {
+                      <div class="mt-2 flex flex-wrap gap-1.5">
+                        @for (role of user.roles; track role) {
+                          <span class="rounded-full bg-indigo-500/10 px-2 py-0.5 text-[11px] font-medium text-indigo-400 ring-1 ring-inset ring-indigo-500/20">
+                            {{ role }}
+                          </span>
+                        }
+                      </div>
+                    }
+                  } @else {
+                    <p class="text-sm font-medium text-slate-300">
+                      Account
+                    </p>
+                    <p class="mt-0.5 text-xs text-slate-500">
+                      Profile unavailable
+                    </p>
+                  }
+                </div>
+
+                <div class="border-t border-slate-800"></div>
+
+                <!-- Menu Actions -->
+                <div class="p-1.5">
+                  <button
+                    type="button"
+                    role="menuitem"
+                    (click)="openChangePasswordModal()"
+                    class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm text-slate-300 transition hover:bg-slate-800 hover:text-white"
+                  >
+                    <svg lucideKeyRound class="h-4 w-4 shrink-0 text-slate-400"></svg>
+                    <span>Change Password</span>
+                  </button>
+                </div>
+
+                <div class="border-t border-slate-800"></div>
+
+                <div class="p-1.5">
+                  <button
+                    type="button"
+                    role="menuitem"
+                    (click)="logout()"
+                    class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm text-red-400 transition hover:bg-red-500/10 hover:text-red-300"
+                  >
+                    <svg lucideLogOut class="h-4 w-4 shrink-0"></svg>
+                    <span>Logout</span>
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
         </div>
       </header>
 
@@ -67,3 +169,7 @@
   </div>
 
 </div>
+
+@if (showChangePasswordModal()) {
+  <app-change-password-modal (closed)="closeChangePasswordModal()" />
+}
