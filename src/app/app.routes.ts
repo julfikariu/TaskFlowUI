@@ -35,6 +35,10 @@ export const routes: Routes = [
             {
                 path: 'tasks',
                 loadComponent: () => import('./features/tasks/task-list/task-list').then(m => m.TaskList),
+            },
+            {
+                path: 'users',
+                loadComponent: () => import('./features/users/user-list/user-list').then(m => m.UserList),
             }
         ]
     },
