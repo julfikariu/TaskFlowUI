@@ -1,0 +1,168 @@
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
+    <div class="w-full max-w-lg rounded-2xl border border-slate-800 bg-slate-900 shadow-2xl">
+
+        <!-- Header -->
+        <div class="flex items-center justify-between border-b border-slate-800 px-6 py-4">
+            <div>
+                <h2 class="text-lg font-semibold text-white">
+                    @if (isEditMode()) {
+                    Edit Task
+                    } @else {
+                    Create Task
+                    }
+                </h2>
+
+                <p class="mt-1 text-sm text-slate-400">
+                    {{
+                    isEditMode()
+                        ? 'Update task information.'
+                        : 'Add a new task to TaskFlow.'
+                    }}
+                </p>
+            </div>
+
+            <button type="button" (click)="close()" [disabled]="isSubmitting()"
+                class="text-2xl text-slate-400 hover:text-white disabled:opacity-50">
+                &times;
+            </button>
+        </div>
+
+        <!-- Form -->
+        <form [formGroup]="taskForm" (ngSubmit)="onSubmit()" class="space-y-5 p-6">
+
+            <!-- API Error -->
+            @if (errorMessage()) {
+            <div class="rounded-lg border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-400">
+                {{ errorMessage() }}
+            </div>
+            }
+
+            <!-- Project Dropdown -->
+            <div>
+                <label for="projectId" class="mb-2 block text-sm font-medium text-slate-300">
+                    Project
+                </label>
+
+                <select id="projectId" formControlName="projectId"
+                    class="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none transition focus:border-indigo-500 disabled:opacity-50">
+                    <option [ngValue]="null">
+                        @if (isLoadingProjects()) {
+                        Loading projects...
+                        } @else {
+                        Select a project
+                        }
+                    </option>
+
+                    @for (project of projects(); track project.id) {
+                    <option [ngValue]="project.id">
+                        {{ project.name }}
+                    </option>
+                    }
+                </select>
+
+                @if (
+                taskForm.controls.projectId.touched &&
+                taskForm.controls.projectId.hasError('required')
+                ) {
+                <p class="mt-1 text-sm text-red-400">
+                    Project is required.
+                </p>
+                }
+            </div>
+
+            <!-- Title -->
+            <div>
+                <label for="title" class="mb-2 block text-sm font-medium text-slate-300">
+                    Title
+                </label>
+                <input id="title" type="text" formControlName="title" placeholder="Enter task title"
+                    class="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none transition placeholder:text-slate-600 focus:border-indigo-500" />
+
+                @if (
+                taskForm.controls.title.touched &&
+                taskForm.controls.title.hasError('required')
+                ) {
+                <p class="mt-1 text-sm text-red-400">
+                    Title is required.
+                </p>
+                }
+
+                @if (
+                taskForm.controls.title.touched &&
+                taskForm.controls.title.hasError('minlength')
+                ) {
+                <p class="mt-1 text-sm text-red-400">
+                    Title must be at least 3 characters.
+                </p>
+                }
+
+                @if (
+                taskForm.controls.title.touched &&
+                taskForm.controls.title.hasError('maxlength')
+                ) {
+                <p class="mt-1 text-sm text-red-400">
+                    Title cannot exceed 100 characters.
+                </p>
+                }
+
+            </div>
+
+            <!-- Description -->
+            <div>
+                <label for="description" class="mb-2 block text-sm font-medium text-slate-300">
+                    Description
+                </label>
+
+                <textarea id="description" rows="4" formControlName="description" placeholder="Describe your task"
+                    class="w-full resize-none rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none transition placeholder:text-slate-600 focus:border-indigo-500"></textarea>
+
+                @if (
+                taskForm.controls.description.touched &&
+                taskForm.controls.description.hasError('required')
+                ) {
+                <p class="mt-1 text-sm text-red-400">
+                    Description is required.
+                </p>
+                }
+
+                @if (
+                taskForm.controls.description.touched &&
+                taskForm.controls.description.hasError('maxlength')
+                ) {
+                <p class="mt-1 text-sm text-red-400">
+                    Description cannot exceed 1000 characters.
+                </p>
+                }
+            </div>
+
+            <!-- Completed -->
+            <div class="flex items-center gap-3">
+                <input id="isCompleted" type="checkbox" formControlName="isCompleted"
+                    class="h-4 w-4 rounded border-slate-700 bg-slate-950 text-indigo-600 accent-indigo-600 focus:ring-indigo-500" />
+                <label for="isCompleted" class="text-sm font-medium text-slate-300">
+                    Mark as completed
+                </label>
+            </div>
+
+            <!-- Actions -->
+            <div class="flex justify-end gap-3 border-t border-slate-800 pt-5">
+
+                <button type="button" (click)="close()" [disabled]="isSubmitting()"
+                    class="rounded-lg border border-slate-700 px-4 py-2.5 text-sm font-medium text-slate-300 hover:bg-slate-800 disabled:opacity-50">
+                    Cancel
+                </button>
+
+                <button type="submit" [disabled]="isSubmitting()"
+                    class="rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-60">
+
+                    @if (isSubmitting()) {
+                        <span class="mr-2 inline-block h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"></span>
+                        {{ isEditMode() ? 'Updating...' : 'Creating...' }}
+                    } @else {
+                        {{ isEditMode() ? 'Update Task' : 'Create Task' }}
+                    }
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

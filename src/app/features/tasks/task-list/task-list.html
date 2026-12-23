@@ -34,7 +34,6 @@
     </div>
     }
 
-
     <!-- Empty -->
     @if (!isLoading() && tasks().length === 0) {
     <div class="rounded-xl border border-slate-800 bg-slate-900 p-10 text-center">
@@ -84,28 +83,35 @@
                         </td>
 
                         <td class="px-6 py-4 text-sm text-slate-300">
-                            {{ task.projectId}} ,
+                            @if (task.projectName) {
                             {{ task.projectName }}
+                            } @else {
+                            Project #{{ task.projectId }}
+                            }
                         </td>
 
                         <td class="px-6 py-4 text-sm text-slate-300">
                             @if (task.isCompleted) {
-                                <span class="rounded-full bg-green-600 px-2 py-1 text-xs font-semibold text-white">
-                                    Completed
-                                </span>
+                            <span class="rounded-full bg-green-500/10 px-2.5 py-1 text-xs font-medium text-green-400">
+                                Completed
+                            </span>
                             } @else {
-                                <span class="rounded-full bg-red-600 px-2 py-1 text-xs font-semibold text-white">
-                                    Not Completed
-                                </span>
+                            <span class="rounded-full bg-amber-500/10 px-2.5 py-1 text-xs font-medium text-amber-400">
+                                Not Completed
+                            </span>
                             }
                         </td>
 
                         <td class="px-6 py-4">
                             <div class="flex gap-4">
-                                <button type="button" class="text-sm font-medium text-indigo-400 hover:text-indigo-300">
-                                    View
+                                <button type="button" (click)="openEditForm(task)"
+                                    class="text-sm font-medium text-indigo-400 hover:text-indigo-300">
+                                    Edit
                                 </button>
-                               
+                                <button type="button" (click)="openDeleteDialog(task)"
+                                    class="text-sm font-medium text-red-400 hover:text-red-300">
+                                    Delete
+                                </button>
                             </div>
                         </td>
                     </tr>
@@ -116,3 +122,19 @@
     </div>
     }
 </div>
+
+@if (showCreateForm()) {
+<app-task-form
+    [task]="selectedTask()"
+    (closed)="closeTaskForm()"
+    (taskSaved)="onTaskSaved()"
+/>
+}
+
+@if (showDeleteDialog() && selectedTask()) {
+<app-task-delete-dialog
+    [task]="selectedTask()!"
+    (cancelled)="closeDeleteDialog()"
+    (deleted)="onTaskDeleted()"
+/>
+}
